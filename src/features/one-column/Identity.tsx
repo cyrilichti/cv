@@ -1,12 +1,11 @@
 import profileImage from "../../assets/cyril.jpg";
-import { Home, Mail, Phone } from "lucide-react";
+import { Home, Mail } from "lucide-react";
 
 type IdentityProps = {
   identity: {
     firstname: string;
     lastname: string;
     post: string;
-    phone: string;
     mail: string;
     linkedin: string;
     address: string;
@@ -39,14 +38,6 @@ function Identity({ identity }: IdentityProps) {
             >
               <Mail className="size-3" />
               <span>{identity.mail}</span>
-            </a>
-            <a
-              className="inline-flex items-center gap-1.5 hover:underline"
-              href={`tel:${identity.phone}`}
-              aria-label={`Appeler le ${identity.phone}`}
-            >
-              <Phone className="size-3" />
-              <span>{identity.phone}</span>
             </a>
           </div>
           <a

@@ -5,7 +5,6 @@ type IdentityProps = {
     firstname: string;
     lastname: string;
     post: string;
-    phone: string;
     mail: string;
     linkedin: string;
     city: string;
@@ -39,14 +38,6 @@ function Identity({ identity }: IdentityProps) {
               aria-label={`Envoyer un email à ${identity.mail}`}
             >
               {identity.mail}
-            </a>
-            <span aria-hidden="true">|</span>
-            <a
-              className="hover:underline"
-              href={`tel:${identity.phone}`}
-              aria-label={`Appeler le ${identity.phone}`}
-            >
-              {identity.phone}
             </a>
             <span aria-hidden="true">|</span>
             <a
