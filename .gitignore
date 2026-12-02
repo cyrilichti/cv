@@ -38,3 +38,5 @@ yarn-error.log*
 !.agents/skills/ready/
 !.agents/skills/inspect/
 !.agents/skills/done/
+!.agents/skills/specialist/
+!.agents/skills/guidelines/
