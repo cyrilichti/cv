@@ -1,0 +1,4 @@
+interface:
+  display_name: "Job Search"
+  short_description: "Find recent jobs matched to the executive CV"
+  default_prompt: "Use $job-search 7 to find recent jobs matching my CV."

@@ -27,6 +27,7 @@ yarn-error.log*
 !.agents/plans/.gitkeep
 
 .agents/skills/*
+!.agents/skills/job-search/
 !.agents/skills/agent-workflows/
 !.agents/skills/pick/
 !.agents/skills/sandbox/
