@@ -68,6 +68,9 @@ Keep the raw date wording and retrieval date for relative dates. A search snippe
 alone is a lead, not a verified listing. Do not equate crawl, update, closing,
 or start dates with publication. Read visible page content or accessible
 structured job data; flag contradictions rather than picking a convenient value.
+Distinguish a recruiter from the hiring employer; identify confidential employers
+as undisclosed. Board-generated salary estimates are not employer-published pay
+and cannot satisfy the salary filter.
 
 Keep a coverage record for every source: native access result, search terms or
 page searched, candidate count, and any limitation. Distinguish searched with no
@@ -122,3 +125,41 @@ Never treat unknown as a confirmed match.
 - Contract: normalize equivalent stated labels (e.g. permanent French contract
   and CDI), but do not infer CDI from full-time, seniority, or employer custom.
   Missing or ambiguous contract information remains `à vérifier`.
+
+## Ranking and report
+
+Rank deduplicated eligible listings by substantive CV fit, not keyword counts or
+publication recency. Compare responsibilities first, then seniority and management
+scope, then demonstrated skills/domain experience. Product/engineering direction,
+portfolio and budget ownership, transverse program leadership, delivery recovery,
+and business outcomes can be stronger matches than a hands-on role with a familiar
+technology. Do not equate unrelated industrial engineering with software leadership.
+A title alone is insufficient. Explain significant gaps (for example team scale,
+sector knowledge, required credentials, or specialist technical depth). Never invent
+CV experience to justify a match. Use publication recency only to break otherwise
+similar matches; do not imply a precise probability of hiring.
+
+Return the report in the user's language. Use `à vérifier` for unavailable or
+uncertain facts in a French report, or its equivalent in the user's language.
+Include:
+
+1. Generation date and timezone, inclusive publication window, supplied filters,
+   and a short statement of the CV evidence used for matching.
+2. A coverage table with all nine sources, access/search outcome, scope or terms,
+   and limitations. State that discovery is not exhaustive; report no matches
+   separately from inability to search.
+3. Main results in decreasing relevance. For each, include title, employer,
+   publication date, workplace/remote arrangement, approximate distance from Agde
+   when estimable, contract, original published salary, and a direct listing or
+   application link. Include a short reason tying actual duties to specific CV
+   evidence, significant gaps, unresolved filters, and fields `à vérifier`.
+   Unknown fields must be explicit, not omitted. Preserve evidence links for
+   important facts and alternate sources of merged listings.
+4. A separate, clearly unverified-date section if presenting otherwise relevant
+   undated/ambiguous-date listings. Use the same fields, but do not count them as
+   within the requested window. State their relative relevance within that section.
+
+If no verified recent matches remain, say so without padding results with older
+or undated listings. If every source is inaccessible, report the coverage failure;
+do not fabricate a job report. Deliver in conversation unless a saved report is
+requested. A live search result is time-sensitive and is not maintained skill data.
