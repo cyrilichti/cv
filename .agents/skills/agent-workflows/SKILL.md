@@ -26,18 +26,25 @@ cat ../../rules/default-language.md ../../rules/git-authorization.md ../../rules
   Agent Workflows sources:
 
   ```text
-  agents
   commands
   goals
   providers
   rules
   skills
   templates
-  workflows
   ```
 
 - Replace every fully managed source on installation and update. Do not merge
   local customizations into them.
+- Exclude test files from every deployed managed directory: files whose names
+  match `*.test.*` or `*.spec.*`, and files inside directories named `test`,
+  `tests`, or `__tests__`. Keep these files in the downloaded source only.
+- Exclude the files used by the Kestra Conversation flow from consuming
+  projects. Keep them in the Agent Workflows checkout.
+  - `commands/conversation-*.ts`
+  - `commands/resume-conversation-messages.ts`
+  - `providers/rocketchat/`
+  - `skills/conversation/`
 - Treat `.agents/plans` as project-owned content. Never copy source-repository
   plans into a consuming project or remove consuming-project plans.
 - Do not create commits.
@@ -48,18 +55,9 @@ Before any mutation:
 
 1. Work from the consuming project root.
 2. Verify that Git, Node.js, and `npx` are available.
-3. Require the project root to belong to a Git worktree.
-4. Require the index and worktree to be clean, including untracked files.
-   Allow only the bootstrap artifacts created by the documented
-   `npx skills add ... --skill agent-workflows` command:
-   - `.agents/skills/agent-workflows/**`;
-   - the `agent-workflows` entry in `skills-lock.json`.
-
-   Verify that no other path or lock entry changed before treating these as
-   bootstrap artifacts. Stop and list every other dirty path.
-5. Require `.agents`, when present, to be a real directory. Stop when it is a
-   symlink, file, or Git submodule.
-6. Create a temporary working directory outside `.agents`.
+3. Require `.agents`, when present, to be a directory and stop if it is a
+   symbolic link.
+4. Create a temporary working directory outside `.agents`.
 
 ## Download
 
@@ -77,28 +75,21 @@ Stop before deployment unless the downloaded repository contains:
 - `skills-lock.json`;
 - every fully managed directory listed in Rules.
 
-Read the downloaded and consuming `skills-lock.json` files and calculate the
-merged lock before deployment. Require compatible lock-file versions.
-
-Inspect ignored, untracked content inside every fully managed target
-directory. Stop when it contains anything that is neither:
-
-- a path present in the matching downloaded source directory; nor
-- a Skill declared by the calculated merged lock under `.agents/skills`.
-
-This check must include ignored files. Ordinary Git status is insufficient for
-this guard.
+Read the downloaded `skills-lock.json` and the consuming lock if present.
+Require each to be a JSON object with an integer `version` and a `skills`
+object. Calculate the result using Merge Skill Dependencies before deployment.
 
 ## Deploy
 
 For every fully managed directory listed in Rules:
 
 1. remove the matching directory under `.agents` completely;
-2. recreate it from the matching downloaded source directory.
+2. recreate it from the matching downloaded source directory, applying the
+   exclusions in Rules.
 
 Create the consuming project's root `AGENTS.md` from the downloaded file.
 Prefix `.agents/` to each backtick-quoted path under a managed directory:
-`workflows/next.md` becomes `.agents/workflows/next.md`, and
+`skills/work/SKILL.md` becomes `.agents/skills/work/SKILL.md`, and
 `templates/select-option.md` becomes `.agents/templates/select-option.md`.
 Keep all other text unchanged. Require at least one replacement, verify each
 source and installed path exists, then replace the target file atomically.
@@ -108,6 +99,14 @@ contents exactly. Do not copy the downloaded `plans` directory. Create
 `.agents/plans/.gitkeep` when that file is absent, and leave every other file
 in `.agents/plans` unchanged.
 
+If the project has no `memory/adr/index.md`, create it with the heading
+`# Architecture decision records`. Treat `memory/adr/` as project-owned
+and skip ADR setup when the index already exists.
+
+Treat `memory/guidelines/` as project-owned. If `memory/guidelines/index.md`
+is absent, create it with only the heading `# Project guidelines`. Preserve
+any existing index and all other files in the guidelines directory.
+
 Do not copy the repository metadata, documentation site, build output,
 dependencies, or unrelated root files.
 
@@ -116,7 +115,7 @@ dependencies, or unrelated root files.
 Preserve the consuming project's root `.gitignore`, or create it when absent.
 Derive the Agent Workflows ignore block from the downloaded `.gitignore` rules
 for `plans/*`, `!plans/.gitkeep`, `skills/*`, and every
-`!skills/<native-skill>/` exception. Prefix each derived path with `.agents/`,
+`!skills/<native-skill>/` exception for deployed skills. Prefix each derived path with `.agents/`,
 producing the current equivalent of:
 
 ```gitignore
@@ -126,7 +125,6 @@ producing the current equivalent of:
 .agents/skills/*
 !.agents/skills/agent-workflows/
 !.agents/skills/pick/
-!.agents/skills/next/
 !.agents/skills/sandbox/
 !.agents/skills/plan/
 !.agents/skills/write/
@@ -136,6 +134,8 @@ producing the current equivalent of:
 !.agents/skills/ready/
 !.agents/skills/inspect/
 !.agents/skills/done/
+!.agents/skills/specialist/
+!.agents/skills/guidelines/
 ```
 
 Treat only these consuming-project patterns as installer-owned:
@@ -152,19 +152,11 @@ exceptions for native Skills removed from the downloaded version. Append the
 newly derived block once with one blank line around it. Preserve every other
 line and its order. Do not duplicate rules on repeated execution.
 
-Validate with `git check-ignore` that:
-
-- a file below `.agents/plans` other than `.gitkeep` is ignored;
-- `.agents/plans/.gitkeep` is not ignored;
-- a downloaded external Skill declared only in `skills-lock.json` is ignored;
-- every downloaded native Skill is not ignored.
-
-When existing broader rules prevent these outcomes, correct them only when the
-required change is unambiguous. Otherwise stop and report the conflicting rule.
-
 ## Merge Skill Dependencies
 
 - When the project lock file is absent, initialize it with the downloaded lock.
+- Use the downloaded lock's `version` even when the project lock has a
+  different version.
 - Preserve project Skill entries not declared by agent-workflows.
 - Add every downloaded Skill entry to the project lock.
 - Replace a project entry when agent-workflows declares the same Skill name.
@@ -186,7 +178,7 @@ Refer users to the setup documentation for the selected provider:
 ```text
 https://github.com/cli/cli#installation
 https://cli.github.com/manual/gh_auth_login
-https://docs.gitlab.com/cli/installation/
+https://docs.gitlab.com/cli/#install-the-cli
 https://docs.gitlab.com/cli/authentication/
 ```
 
@@ -245,11 +237,17 @@ Before reporting success, verify:
 
 - the root `AGENTS.md` differs from the downloaded source only by those
   `.agents/` prefixes, and all referenced installed paths exist;
-- every fully managed directory equals its downloaded source and contains no
-  obsolete path;
+- every deployed directory matches its downloaded source after applying the
+  exclusions in Rules and accounting for dependencies restored
+  under `.agents/skills`;
 - `.agents/plans` still contains every pre-existing consuming-project plan;
-- the effective Git ignore behavior matches Compose Git Ignore Rules;
-- the project lock contains every downloaded Skill entry;
+- `memory/adr/index.md` exists and any pre-existing index is preserved;
+- `memory/guidelines/index.md` exists and any pre-existing guidelines files
+  are preserved unchanged;
+- the root `.gitignore` contains exactly one derived block and preserves every
+  project-owned line in order;
+- the project lock uses the downloaded version, contains every downloaded
+  Skill entry, and preserves project-only entries;
 - every declared Skill is installed;
 - `agent-workflows.yaml` exists;
 - `item.provider` is either `clickup` or `linear`.
