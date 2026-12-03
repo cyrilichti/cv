@@ -9,10 +9,6 @@ export const executiveData = {
     phone: "06 58 66 55 14",
     mail: "cyril.ichti@gmail.com",
     linkedin: "fr.linkedin.com/in/cyril-ichti",
-    address: "1 Impasse des Oeillets",
-    zip: "34300",
-    city: "Agde",
-    country: "France",
   },
   profile: [
     "Je dirige une agence digitale de 10+ experts qui orchestre l’écosystème d’un acteur e-commerce à hauteur de 40 M€ de CA. De mes premières années d’entrepreneur à mon quotidien en direction 15 ans plus tard, je sécurise le business via le design du modèle d’exploitation adapté à l’activité et à son échelle."
