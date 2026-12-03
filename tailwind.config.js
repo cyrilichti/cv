@@ -17,7 +17,6 @@ module.exports = {
           'cv-border': 'var(--cv-border, #d1d5db)',
           'cv-border-soft': 'var(--cv-border-soft)',
           'cv-chip': 'var(--cv-chip, #f3f4f6)',
-          'cv-photo': 'var(--cv-photo)',
           'cv-bullet': 'var(--cv-bullet)',
         },
     },

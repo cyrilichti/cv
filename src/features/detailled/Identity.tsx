@@ -1,5 +1,3 @@
-import profileImage from "../../assets/cyril.jpg";
-
 type IdentityProps = {
   identity: {
     firstname: string;
@@ -16,7 +14,7 @@ type IdentityProps = {
 function Identity({ identity }: IdentityProps) {
   return (
     <header className="flex flex-shrink-0 items-center">
-      <div className="flex h-full w-full items-center justify-between border-b-2 border-blue-dark py-6">
+      <div className="flex h-full w-full items-center border-b-2 border-blue-dark py-6">
         <div className="flex-1">
           <h1 className="mb-1 text-3xl font-bold uppercase tracking-wide text-blue-dark">
             {identity.firstname} {identity.lastname}
@@ -59,13 +57,6 @@ function Identity({ identity }: IdentityProps) {
               {identity.linkedin}
             </a>
           </div>
-        </div>
-        <div className="h-20 w-20 self-start overflow-hidden rounded-full border border-blue-dark">
-          <img
-            src={profileImage}
-            alt={`${identity.firstname} ${identity.lastname}`}
-            className="h-full w-full translate-y-2 scale-125 object-cover"
-          />
         </div>
       </div>
     </header>

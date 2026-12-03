@@ -1,4 +1,3 @@
-import profileImage from "../../assets/cyril.jpg";
 import { Home, Mail, Phone } from "lucide-react";
 
 type IdentityProps = {
@@ -21,14 +20,6 @@ function Identity({ identity }: IdentityProps) {
 
   return (
     <header className="flex flex-shrink-0 items-start py-4">
-      <div className="mr-6 mt-2 h-24 w-24 shrink-0 overflow-hidden rounded-full border border-cv-border bg-cv-photo">
-        <img
-          src={profileImage}
-          alt={`${identity.firstname} ${identity.lastname}`}
-          className="h-full w-full object-cover object-top"
-        />
-      </div>
-
       <div className="flex-1">
         <div className="space-y-0 text-xs text-cv-primary">
           <div className="flex flex-wrap items-center gap-x-3">
