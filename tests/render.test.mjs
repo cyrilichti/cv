@@ -10,7 +10,7 @@ test('renders the CV in Node with deterministic theme and no inactive controls',
     const { default: OneColumn } = await vite.ssrLoadModule('/src/features/one-column/OneColumn.tsx');
     const html = renderToString(createElement(OneColumn));
     assert.match(html, /cyril/i);
-    assert.match(html, /data-theme="light"/);
+    assert.doesNotMatch(html, /data-theme=/);
     assert.match(html, /href="mailto:/);
     assert.match(html, /href="tel:/);
     assert.doesNotMatch(html, /<button/);
