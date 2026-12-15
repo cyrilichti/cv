@@ -13,6 +13,11 @@ test('renders the CV in Node with deterministic theme and no inactive controls',
     assert.match(html, /data-theme="light"/);
     assert.match(html, /href="mailto:/);
     assert.match(html, /href="tel:/);
+    assert.match(html, /href="https:\/\/www\.google\.com\/maps\/place\/Agde"/);
+    assert.match(html, /aria-label="Agde \(ouvre dans un nouvel onglet\)"/);
+    assert.match(html, /<span[^>]*>Agde<\/span>/);
+    const { executiveData } = await vite.ssrLoadModule('/src/features/one-column/data/executive.ts');
+    assert.equal('address' in executiveData.identity, false, 'public identity omits street data');
     assert.doesNotMatch(html, /<button/);
     assert.equal(renderToString(createElement(OneColumn)), html);
   } finally {

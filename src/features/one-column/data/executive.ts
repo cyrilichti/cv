@@ -9,7 +9,6 @@ export const executiveData = {
     phone: "06 58 66 55 14",
     mail: "cyril.ichti@gmail.com",
     linkedin: "fr.linkedin.com/in/cyril-ichti",
-    address: "1 Impasse des Oeillets",
     zip: "34300",
     city: "Agde",
     country: "France",
