@@ -3,6 +3,17 @@
 
 <head>
   <meta charset="UTF-8" />
+  <script id="cv-theme-init">
+    // Keep this key in sync with THEME_STORAGE_KEY in src/hooks/theme.ts.
+    try {
+      var savedTheme = localStorage.getItem('cv-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch {
+      // CSS follows the device when storage is unavailable.
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
   <title>Cyril Ichti — CV | Head of Product &amp; Engineering</title>
