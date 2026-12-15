@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CopyIcon, Moon, PrinterIcon, Sun } from "lucide-react";
 import type { Theme } from "../hooks/theme";
 
@@ -10,6 +10,9 @@ type CvActionsProps = {
 
 function CvActions({ themeControl }: CvActionsProps) {
     const [copyFeedback, setCopyFeedback] = useState<"success" | "error" | null>(null);
+
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
 
     const ThemeIcon = themeControl?.theme === "dark" ? Sun : Moon;
     const themeLabel = themeControl?.theme === "dark" ? "Activer le thème clair" : "Activer le thème sombre";
@@ -27,6 +30,8 @@ function CvActions({ themeControl }: CvActionsProps) {
             setCopyFeedback("error");
         }
     }
+
+    if (!mounted) return null;
 
     return (
         <div className="print:hidden mx-auto mb-3 flex max-w-[210mm] flex-wrap items-center justify-end gap-2" role="group" aria-label="Actions du CV">

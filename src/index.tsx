@@ -4,8 +4,11 @@ import './index.css';
 import { RouterProvider } from "react-router-dom";
 import { routes } from './routes';
 
-ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
-).render(
-  <RouterProvider router={routes} />,
-);
+const root = document.getElementById('root') as HTMLElement;
+const app = <RouterProvider router={routes} />;
+
+if (root.hasChildNodes()) {
+  ReactDOM.hydrateRoot(root, app);
+} else {
+  ReactDOM.createRoot(root).render(app);
+}
