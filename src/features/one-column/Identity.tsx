@@ -20,7 +20,7 @@ function Identity({ identity }: IdentityProps) {
   const addressLine = `${identity.address} ${identity.zip} ${identity.city}`;
 
   return (
-    <header className="flex flex-shrink-0 items-start py-4">
+    <header className="flex flex-shrink-0 flex-col items-start gap-4 py-4 sm:flex-row sm:gap-0 print:flex-row print:gap-0">
       <div className="mr-6 mt-2 h-24 w-24 shrink-0 overflow-hidden rounded-full border border-cv-border bg-cv-photo">
         <img
           src={profileImage}
@@ -29,35 +29,35 @@ function Identity({ identity }: IdentityProps) {
         />
       </div>
 
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="space-y-0 text-xs text-cv-primary">
           <div className="flex flex-wrap items-center gap-x-3">
             <a
-              className="inline-flex items-center gap-1.5 hover:underline"
+              className="inline-flex max-w-full items-center gap-1.5 hover:underline"
               href={`mailto:${identity.mail}`}
               aria-label={`Envoyer un email à ${identity.mail}`}
             >
-              <Mail className="size-3" />
-              <span>{identity.mail}</span>
+              <Mail className="size-3 shrink-0" />
+              <span className="min-w-0 break-words">{identity.mail}</span>
             </a>
             <a
-              className="inline-flex items-center gap-1.5 hover:underline"
+              className="inline-flex max-w-full items-center gap-1.5 hover:underline"
               href={`tel:${identity.phone}`}
               aria-label={`Appeler le ${identity.phone}`}
             >
-              <Phone className="size-3" />
+              <Phone className="size-3 shrink-0" />
               <span>{identity.phone}</span>
             </a>
           </div>
           <a
-            className="inline-flex items-center gap-1.5 hover:underline"
+            className="inline-flex max-w-full items-center gap-1.5 hover:underline"
             href={`https://www.google.com/maps/place/${encodeURIComponent(addressLine)}`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${addressLine} (ouvre dans un nouvel onglet)`}
           >
-            <Home className="size-3" />
-            <span>{addressLine}</span>
+            <Home className="size-3 shrink-0" />
+            <span className="min-w-0 break-words">{addressLine}</span>
           </a>
         </div>
 
