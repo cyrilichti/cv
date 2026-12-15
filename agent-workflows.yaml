@@ -3,6 +3,7 @@
 # Supported values: linear, clickup
 item:
   provider: linear
+
 # Supported values: github, gitlab
 version:
   provider: github

@@ -107,6 +107,14 @@ Treat `memory/guidelines/` as project-owned. If `memory/guidelines/index.md`
 is absent, create it with only the heading `# Project guidelines`. Preserve
 any existing index and all other files in the guidelines directory.
 
+Treat `memory/feedback/` as project-owned. If `memory/feedback/index.md` is
+absent, create it with only the heading `# Workflow feedback`. Preserve the
+existing index and entries on update.
+
+Treat `memory/explore/` as project-owned. If `memory/explore/index.md` is
+absent, create it with only the heading `# Proposal refusals`. Preserve every
+existing file in this directory on update.
+
 Do not copy the repository metadata, documentation site, build output,
 dependencies, or unrelated root files.
 
@@ -128,6 +136,7 @@ producing the current equivalent of:
 !.agents/skills/sandbox/
 !.agents/skills/plan/
 !.agents/skills/write/
+!.agents/skills/propose/
 !.agents/skills/hotfix/
 !.agents/skills/refine/
 !.agents/skills/work/
@@ -136,6 +145,7 @@ producing the current equivalent of:
 !.agents/skills/done/
 !.agents/skills/specialist/
 !.agents/skills/guidelines/
+!.agents/skills/feedback/
 ```
 
 Treat only these consuming-project patterns as installer-owned:
@@ -244,6 +254,10 @@ Before reporting success, verify:
 - `memory/adr/index.md` exists and any pre-existing index is preserved;
 - `memory/guidelines/index.md` exists and any pre-existing guidelines files
   are preserved unchanged;
+- `memory/feedback/index.md` exists and any pre-existing feedback index and
+  entries are preserved unchanged;
+- `memory/explore/index.md` exists and any pre-existing files in
+  `memory/explore/` are preserved unchanged;
 - the root `.gitignore` contains exactly one derived block and preserves every
   project-owned line in order;
 - the project lock uses the downloaded version, contains every downloaded

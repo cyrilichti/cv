@@ -27,12 +27,12 @@ yarn-error.log*
 !.agents/plans/.gitkeep
 
 .agents/skills/*
-!.agents/skills/job-search/
 !.agents/skills/agent-workflows/
 !.agents/skills/pick/
 !.agents/skills/sandbox/
 !.agents/skills/plan/
 !.agents/skills/write/
+!.agents/skills/propose/
 !.agents/skills/hotfix/
 !.agents/skills/refine/
 !.agents/skills/work/
@@ -41,3 +41,4 @@ yarn-error.log*
 !.agents/skills/done/
 !.agents/skills/specialist/
 !.agents/skills/guidelines/
+!.agents/skills/feedback/

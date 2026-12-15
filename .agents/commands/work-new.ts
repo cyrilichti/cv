@@ -1,12 +1,16 @@
 import { spawnSync } from 'node:child_process';
 import { basename, dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { requireVersionProvider } from './resolve-item-provider.ts';
+import { requestPushRemoteForProject } from './resolve-request.ts';
 
 type Input = {
   item_id: string;
   plan_name: string;
   plan_objective: string;
   plan_reference: string;
+  hotfix: boolean;
 };
 
 type Request = {
@@ -52,17 +56,6 @@ function run(program: string, args: string[]): string {
 
 function git(...args: string[]): string {
   return run('git', args);
-}
-
-function gitConfig(key: string): string | undefined {
-  const result = spawnSync('git', ['config', '--get', key], { cwd: root, encoding: 'utf8' });
-  if (result.error) {
-    throw result.error;
-  }
-  if (result.status !== 0) {
-    return undefined;
-  }
-  return result.stdout.trim() || undefined;
 }
 
 function command(name: string, input: Record<string, unknown>): CommandResult {
@@ -140,32 +133,12 @@ function availableBranchName(base: string, remote: string): string {
 
 function parseInput(): Input {
   const args = process.argv.slice(2);
-  if (args.length !== 4 || args.some(value => !value.trim())) {
-    throw new Error('Expected item ID, plan name, plan objective, and plan reference.');
+  const hotfix = args.length === 5 && args[4] === '--hotfix';
+  if ((!hotfix && args.length !== 4) || args.some(value => !value.trim())) {
+    throw new Error('Expected item ID, plan name, plan objective, and plan reference, optionally followed by --hotfix.');
   }
   const [item_id, plan_name, plan_objective, plan_reference] = args as [string, string, string, string];
-  return { item_id, plan_name, plan_objective, plan_reference };
-}
-
-function pushRemote(): string {
-  const current = git('branch', '--show-current');
-  const branchRemote = gitConfig(`branch.${current}.pushRemote`);
-  if (branchRemote) {
-    return branchRemote;
-  }
-  const defaultPushRemote = gitConfig('remote.pushDefault');
-  if (defaultPushRemote) {
-    return defaultPushRemote;
-  }
-  const upstreamRemote = gitConfig(`branch.${current}.remote`);
-  if (upstreamRemote) {
-    return upstreamRemote;
-  }
-  const remotes = git('remote').split('\n').filter(Boolean);
-  if (remotes.length !== 1) {
-    throw new Error('Cannot identify the current push remote.');
-  }
-  return remotes[0]!;
+  return { item_id, plan_name, plan_objective, plan_reference, hotfix };
 }
 
 function defaultBranch(remote: string): string {
@@ -177,31 +150,72 @@ function defaultBranch(remote: string): string {
   return branch;
 }
 
-try {
-  const input = parseInput();
-  requireVersionProvider(join(root, 'agent-workflows.yaml'));
-  const transition = command('transition-item-status.ts', { item_id: input.item_id });
+function hotfixBranch(remote: string): string {
+  const candidates = ['main', 'master'];
+  const heads = git('ls-remote', '--heads', '--', remote,
+    ...candidates.map(branch => `refs/heads/${branch}`));
+  const refs = heads.split('\n').map(line => line.split('\t')[1]);
+  const branch = candidates.find(candidate => refs.includes(`refs/heads/${candidate}`));
+  if (!branch) {
+    throw new Error('Cannot start a hotfix: the request repository has neither a main nor a master branch.');
+  }
+  return branch;
+}
+
+function sandboxItem(root: string): string | undefined {
+  const marker = join(dirname(root), '.sandbox-owner.json');
+  if (!existsSync(marker)) return undefined;
+  const context = JSON.parse(readFileSync(marker, 'utf8'));
+  if (context.root === dirname(root) && typeof context.item_id === 'string' &&
+    context.repositories?.some((entry: { worktree: string }) => entry.worktree === root)) {
+    return context.item_id;
+  }
+  return undefined;
+}
+
+function ticketSuffix(itemId: string): string {
+  return createHash('sha256').update(itemId).digest('hex').slice(0, 20);
+}
+
+function startItem(itemId: string): string {
+  stage = 'start_item';
+  const transition = command('transition-item-status.ts', { item_id: itemId });
   completed.resulting_status = transition.resulting_status;
   if (typeof transition.item_reference !== 'string' || !transition.item_reference.trim()) {
     throw new Error('Transition did not return an item CLI reference.');
   }
-  const itemReference = transition.item_reference;
+  return transition.item_reference;
+}
+
+try {
+  const input = parseInput();
+  requireVersionProvider(join(root, 'agent-workflows.yaml'));
+  const sandbox = sandboxItem(root);
+  if (sandbox && sandbox !== input.item_id) throw new Error('Sandbox belongs to another item.');
+  let itemReference = sandbox ? undefined : startItem(input.item_id);
 
   stage = 'prepare_base';
-  const remote = pushRemote();
+  const remote = requestPushRemoteForProject(root);
   const pushRemoteUrl = git('remote', 'get-url', '--push', remote);
   completed.push_remote_url = pushRemoteUrl;
-  const base = defaultBranch(remote);
-  git('fetch', remote, base);
+  const base = input.hotfix ? hotfixBranch(pushRemoteUrl) : defaultBranch(remote);
+  if (input.hotfix) {
+    git('fetch', '--', pushRemoteUrl, `refs/heads/${base}`);
+  } else {
+    git('fetch', remote, base);
+  }
   if (git('status', '--porcelain')) {
     throw new Error('Worktree or index is not clean after updating the base branch.');
   }
   completed.target_branch = base;
 
   stage = 'create_branch';
-  const branch = availableBranchName(branchName(input), pushRemoteUrl);
+  const stem = branchName(input);
+  const branch = availableBranchName(sandbox ? `${stem}-${ticketSuffix(sandbox)}` : stem, pushRemoteUrl);
   git('switch', '-c', branch, 'FETCH_HEAD');
   completed.branch = branch;
+  itemReference ??= startItem(input.item_id);
+  stage = 'create_branch';
   git('commit', '--allow-empty', '-m', `Initialize ${input.plan_name}`);
 
   stage = 'push_branch';
