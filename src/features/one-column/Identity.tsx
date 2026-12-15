@@ -30,7 +30,7 @@ function Identity({ identity }: IdentityProps) {
         <div className="space-y-0 text-xs text-cv-primary">
           <div className="flex flex-wrap items-center gap-x-3">
             <a
-              className="inline-flex max-w-full items-center gap-1.5 hover:underline"
+              className="inline-flex min-h-6 min-w-6 max-w-full items-center gap-1.5 hover:underline print:min-h-0 print:min-w-0"
               href={`mailto:${identity.mail}`}
               aria-label={`Envoyer un email à ${identity.mail}`}
             >
@@ -38,7 +38,7 @@ function Identity({ identity }: IdentityProps) {
               <span className="min-w-0 break-words">{identity.mail}</span>
             </a>
             <a
-              className="inline-flex max-w-full items-center gap-1.5 hover:underline"
+              className="inline-flex min-h-6 min-w-6 max-w-full items-center gap-1.5 hover:underline print:min-h-0 print:min-w-0"
               href={`tel:${identity.phone}`}
               aria-label={`Appeler le ${identity.phone}`}
             >
@@ -47,7 +47,7 @@ function Identity({ identity }: IdentityProps) {
             </a>
           </div>
           <a
-            className="inline-flex max-w-full items-center gap-1.5 hover:underline"
+            className="inline-flex min-h-6 min-w-6 max-w-full items-center gap-1.5 hover:underline print:min-h-0 print:min-w-0"
             href={`https://www.google.com/maps/place/${encodeURIComponent(identity.city)}`}
             target="_blank"
             rel="noopener noreferrer"
