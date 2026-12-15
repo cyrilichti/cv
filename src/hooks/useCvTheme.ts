@@ -10,13 +10,13 @@ function readSavedTheme(): string | null {
 }
 
 export function useCvTheme() {
-  const [savedTheme, setSavedTheme] = useState(readSavedTheme);
-  const [systemDark, setSystemDark] = useState(
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
+  const [savedTheme, setSavedTheme] = useState<string | null>(null);
+  const [systemDark, setSystemDark] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
+    setSavedTheme(readSavedTheme());
+    setSystemDark(media.matches);
     const onChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
