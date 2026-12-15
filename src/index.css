@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@page {
+  size: A4;
+  margin: 0;
+}
+
 .cv-theme {
   --cv-page: #f9fafb;
   --cv-paper: #ffffff;
