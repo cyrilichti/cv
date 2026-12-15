@@ -3,4 +3,4 @@ User-agent: *
 Disallow:
 
 # Sitemap
-Sitemap: https://seeren.github.io/cv/sitemap.xml
+Sitemap: https://cyrilichti.github.io/cv/sitemap.xml
