@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
 import { resolveTheme, THEME_STORAGE_KEY, type Theme } from './theme';
 
+// The blocking head script has already applied the accessible manual choice.
 function readSavedTheme(): string | null {
-  try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return document.documentElement.getAttribute('data-theme');
 }
 
 export function useCvTheme() {
@@ -26,6 +23,7 @@ export function useCvTheme() {
 
   function toggleTheme() {
     const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
     setSavedTheme(nextTheme);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);

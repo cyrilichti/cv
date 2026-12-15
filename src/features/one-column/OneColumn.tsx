@@ -15,7 +15,7 @@ function OneColumn() {
   const themeControl = useCvTheme();
 
   return (
-    <div className="cv-theme min-h-screen bg-cv-page p-4 print:h-auto print:p-0 print:bg-white" data-theme={themeControl.theme}>
+    <div className="cv-theme min-h-screen bg-cv-page p-4 print:h-auto print:p-0 print:bg-white">
       <CvActions themeControl={themeControl} />
       <A4>
         <Identity identity={executiveData.identity} />
