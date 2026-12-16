@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { resolveTheme, THEME_STORAGE_KEY } from '../src/hooks/theme.ts';
+import { createServer } from 'vite';
+
+const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+const { resolveTheme, THEME_STORAGE_KEY } = await vite
+  .ssrLoadModule('/src/hooks/theme.ts')
+  .finally(() => vite.close());
 
 test('uses the device preference when no manual choice is saved', () => {
   assert.equal(resolveTheme(null, false), 'light');
