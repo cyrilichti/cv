@@ -1,14 +1,22 @@
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { build } from 'vite';
 
-// Use Vite's production asset transforms for both the browser and Node render.
+// The prerender emits the assets used only by the static CV markup.
 const serverDir = new URL('../dist/server/', import.meta.url);
 try {
   await build({
     build: {
       ssr: 'src/entry-server.tsx',
-      outDir: 'dist/server',
-      rollupOptions: { output: { entryFileNames: 'entry-server.mjs' } },
+      outDir: 'dist',
+      emptyOutDir: false,
+      copyPublicDir: false,
+      emitAssets: true,
+      rollupOptions: {
+        output: {
+          entryFileNames: 'server/entry-server.mjs',
+          chunkFileNames: 'server/[name]-[hash].mjs',
+        },
+      },
     },
   });
   const { render } = await import(new URL('entry-server.mjs', serverDir));
