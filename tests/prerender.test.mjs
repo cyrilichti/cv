@@ -12,7 +12,11 @@ test('production build publishes the CV content and assets under /cv/', async ()
     assert.ok(new RegExp(`<h2[^>]*>${heading}</h2>`).test(body), `${heading} in body`);
   }
   assert.ok(body.includes('href="mailto:cyril.ichti@gmail.com"'));
-  assert.ok(body.includes('href="tel:06 58 66 55 14"'));
+  const phone = body.match(/href="tel:([^"]+)"/)?.[1];
+  assert.match(phone ?? '', /^\+[1-9]\d{1,14}$/, 'phone link uses international format');
+  const structuredData = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(structuredData, 'structured data is present');
+  assert.equal(phone, JSON.parse(structuredData).telephone, 'phone matches the structured data');
   assert.ok(!body.includes('<button'), 'no inactive controls');
   const portrait = body.match(/<img[^>]*src="([^"]+)"/)?.[1];
   const stylesheet = html.match(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/)?.[1];
