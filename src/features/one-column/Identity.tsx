@@ -7,6 +7,7 @@ type IdentityProps = {
     lastname: string;
     post: string;
     phone: string;
+    internationalPhone: string;
     mail: string;
     linkedin: string;
     zip: string;
@@ -39,7 +40,7 @@ function Identity({ identity }: IdentityProps) {
             </a>
             <a
               className="inline-flex min-h-6 min-w-6 max-w-full items-center gap-1.5 hover:underline print:min-h-0 print:min-w-0"
-              href={`tel:${identity.phone}`}
+              href={`tel:${identity.internationalPhone}`}
               aria-label={`Appeler le ${identity.phone}`}
             >
               <Phone className="size-3 shrink-0" />
