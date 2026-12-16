@@ -7,6 +7,10 @@
   margin: 0;
 }
 
+[data-cv-actions][hidden] {
+  display: none;
+}
+
 .cv-theme {
   --cv-page: #f9fafb;
   --cv-paper: #ffffff;

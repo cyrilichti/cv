@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 import { readFile, access } from 'node:fs/promises';
 
 test('production build publishes the CV content and assets under /cv/', async () => {
@@ -17,7 +18,11 @@ test('production build publishes the CV content and assets under /cv/', async ()
   const structuredData = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(structuredData, 'structured data is present');
   assert.equal(phone, JSON.parse(structuredData).telephone, 'phone matches the structured data');
-  assert.ok(!body.includes('<button'), 'no inactive controls');
+  assert.match(body, /<div[^>]*data-cv-actions=""[^>]* hidden=""/, 'toolbar starts hidden');
+  const script = html.match(/<script type="module"[^>]+src="([^"]+)"/)?.[1];
+  assert.ok(script?.startsWith('/cv/assets/'), 'browser entry uses public base');
+  const entry = await readFile(`dist/${script.slice('/cv/'.length)}`);
+  assert.ok(gzipSync(entry).length < 10 * 1024, 'production entry stays small enough for three controls');
   const portrait = body.match(/<img[^>]*src="([^"]+)"/)?.[1];
   const stylesheet = html.match(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/)?.[1];
   for (const asset of [portrait, stylesheet]) {
