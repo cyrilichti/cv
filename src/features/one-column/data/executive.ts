@@ -7,6 +7,7 @@ export const executiveData = {
     lastname: "ichti",
     post: "Head of Product & Engineering",
     phone: "06 58 66 55 14",
+    internationalPhone: "+33658665514",
     mail: "cyril.ichti@gmail.com",
     linkedin: "fr.linkedin.com/in/cyril-ichti",
     zip: "34300",
