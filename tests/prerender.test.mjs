@@ -8,7 +8,7 @@ test('production build publishes the CV content and assets under /cv/', async ()
   const html = await readFile('dist/index.html', 'utf8');
   const body = html.split('<body>')[1];
   assert.ok(/<h1[^>]*>cyril<!-- --> <!-- -->ichti<\/h1>/.test(body), 'name in body');
-  for (const heading of ['Temporary CI validation heading', 'Expériences', 'Compétences', 'Certifications', 'Formations']) {
+  for (const heading of ['À propos', 'Expériences', 'Compétences', 'Certifications', 'Formations']) {
     assert.ok(new RegExp(`<h2[^>]*>${heading}</h2>`).test(body), `${heading} in body`);
   }
   assert.ok(body.includes('href="mailto:cyril.ichti@gmail.com"'));
